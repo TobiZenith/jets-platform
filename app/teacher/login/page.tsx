@@ -1,6 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import PasswordInput from "../components/PasswordInput"
 
 export default function TeacherLoginPage() {
   const router = useRouter()
@@ -14,10 +15,7 @@ export default function TeacherLoginPage() {
 
   const handleSubmit = async () => {
     setError("")
-    if (!form.email || !form.password) {
-      setError("Please fill in all fields")
-      return
-    }
+    if (!form.email || !form.password) { setError("Please fill in all fields"); return }
     setLoading(true)
     try {
       const res = await fetch("/api/teacher/login", {
@@ -51,11 +49,9 @@ export default function TeacherLoginPage() {
           <h2 className="text-xl font-bold text-gray-800">Teacher Login</h2>
           <p className="text-gray-400 text-sm mt-1">Log in to manage your class</p>
         </div>
-
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl px-4 py-3 text-sm mb-4">{error}</div>
         )}
-
         <div className="flex flex-col gap-4">
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Email Address</label>
@@ -64,15 +60,14 @@ export default function TeacherLoginPage() {
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Password</label>
-            <input name="password" value={form.password} onChange={handleChange} type="password" placeholder="••••••••"
+            <PasswordInput name="password" value={form.password} onChange={handleChange}
               className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:border-green-400 transition" />
           </div>
           <button onClick={handleSubmit} disabled={loading}
             className="bg-green-500 text-white font-bold py-3 rounded-xl hover:bg-green-600 transition mt-2 disabled:opacity-50">
-            {loading ? "Logging in..." : "Log In 👩‍🏫"}
+            {loading ? "Logging in..." : "Log In"}
           </button>
         </div>
-
         <p className="text-center text-sm text-gray-400 mt-6">
           Your login credentials are provided by your school admin
         </p>

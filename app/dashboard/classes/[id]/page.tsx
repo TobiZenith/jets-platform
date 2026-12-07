@@ -1,4 +1,5 @@
 "use client"
+import PasswordInput from "@/app/components/PasswordInput"
 import { useState, useEffect } from "react"
 import { useRouter, useParams } from "next/navigation"
 import Link from "next/link"
@@ -131,8 +132,12 @@ export default function ClassProfilePage() {
             {teachers.map((t: any) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName} - {t.subject}</option>)}
           </select>
           <input value={assignForm.teacherPassword} onChange={e => setAssignForm({ ...assignForm, teacherPassword: e.target.value })}
-            type="password" placeholder="Set teacher login password"
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 mb-3 focus:outline-none focus:border-yellow-400" />
+            <PasswordInput
+  name="password"
+  value={form.password}
+  onChange={handleChange}
+  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-400 transition"
+/>
           <button onClick={handleAssignTeacher} disabled={assigning}
             className="w-full bg-yellow-500 text-white font-bold py-3 rounded-xl hover:bg-yellow-600 transition disabled:opacity-50 text-sm">
             {assigning ? "Assigning..." : "Assign Teacher"}
