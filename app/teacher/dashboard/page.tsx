@@ -176,8 +176,18 @@ export default function TeacherDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow-sm px-6 py-4 flex items-center justify-between sticky top-0 z-50">
-        <img src="/images/logo.jpeg" alt="JETS" className="h-10 w-auto" />
+      <nav className="text-white px-6 py-4 flex items-center justify-between sticky top-0 z-50 shadow-sm"
+  style={{ backgroundColor: teacher.branding?.secondaryColor || "#1e40af" }}>
+  <div className="flex items-center gap-3">
+    {teacher.branding?.logo ? (
+      <img src={teacher.branding.logo} alt={teacher.schoolName} className="h-9 w-9 rounded-lg object-contain bg-white p-0.5" />
+    ) : (
+      <div className="h-9 w-9 rounded-lg bg-white bg-opacity-20 flex items-center justify-center">🏫</div>
+    )}
+    <div>
+      <p className="font-bold text-sm">{teacher.schoolName}</p>
+    </div>
+  </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-gray-600 hidden md:block">Welcome, {teacher.firstName}!</span>
           <button onClick={handleLogout} className="text-sm text-red-500 hover:text-red-600 font-semibold">Logout</button>

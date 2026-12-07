@@ -32,17 +32,26 @@ export async function POST(req: Request) {
       process.env.NEXTAUTH_SECRET || "jets-super-secret-key-2026",
       { expiresIn: "7d" }
     )
-    return NextResponse.json({
-      token,
-      parent: {
-        id: parent.id,
-        firstName: parent.firstName,
-        lastName: parent.lastName,
-        email: parent.email,
-        phone: parent.phone,
-        children: childrenResult.rows
-      }
-    })
+   let branding = {}
+if (childrenResult.rows.length > 0) {
+  const brandingResult = await client.query(
+    `SELECT name, logo, "primaryColor", "secondaryColor", tagline FROM "School" WHERE id = $1`,
+    [childrenResult.rows[0].schoolId]
+  )
+  branding = brandingResult.rows[0] || {}
+}
+return NextResponse.json({
+  token,
+  parent: {
+    id: parent.id,
+    firstName: parent.firstName,
+    lastName: parent.lastName,
+    email: parent.email,
+    phone: parent.phone,
+    children: childrenResult.rows,
+    branding
+  }
+})
   } catch (error) {
     if (error instanceof Error) console.error("Parent login error:", error.message)
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 })

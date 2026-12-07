@@ -45,19 +45,28 @@ export async function POST(req: Request) {
       { expiresIn: "7d" }
     )
 
-    return NextResponse.json({
-      token,
-      teacher: {
-        id: teacher.id,
-        firstName: teacher.firstName,
-        lastName: teacher.lastName,
-        email: teacher.email,
-        subject: teacher.subject,
-        schoolId: teacher.schoolId,
-        schoolName: teacher.school?.name,
-        classes: teacher.classes
-      }
-    })
+    const brandingResult = await client.query(
+  `SELECT logo, "primaryColor", "secondaryColor", tagline FROM "School" WHERE id = $1`,
+  [teacher.schoolId]
+)
+const brandingResult = await client.query(
+  `SELECT logo, "primaryColor", "secondaryColor", tagline FROM "School" WHERE id = $1`,
+  [teacher.schoolId]
+)
+return NextResponse.json({
+  token,
+  teacher: {
+    id: teacher.id,
+    firstName: teacher.firstName,
+    lastName: teacher.lastName,
+    email: teacher.email,
+    subject: teacher.subject,
+    schoolId: teacher.schoolId,
+    schoolName: teacher.schoolName,
+    classes: classResult.rows,
+    branding: brandingResult.rows[0] || {}
+  }
+})
   } catch (error) {
     if (error instanceof Error) console.error("Error:", error.message)
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 })

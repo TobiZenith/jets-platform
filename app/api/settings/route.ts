@@ -7,7 +7,7 @@ function getClient() {
   return new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
 }
 
-async function getUserEmail(req: Request): Promise<string | null> {
+async function getUserEmail(req?: Request): Promise<string | null> {
   try {
     const session = await getServerSession(authOptions)
     if (session?.user?.email) return session.user.email
@@ -44,13 +44,18 @@ export async function PUT(req: Request) {
     if (userResult.rows.length === 0) return NextResponse.json({ error: "User not found" }, { status: 404 })
     const user = userResult.rows[0]
     const body = await req.json()
-    const { schoolName, address, type } = body
+    const { schoolName, address, type, logo, primaryColor, secondaryColor, tagline, website, phone, email: schoolEmail } = body
     if (!schoolName || !address || !type) {
       return NextResponse.json({ error: "Please fill in all fields" }, { status: 400 })
     }
     const result = await client.query(
-      `UPDATE "School" SET name = $1, address = $2, type = $3, "updatedAt" = NOW() WHERE id = $4 RETURNING *`,
-      [schoolName, address, type, user.schoolId]
+      `UPDATE "School" SET 
+        name = $1, address = $2, type = $3, 
+        logo = $4, "primaryColor" = $5, "secondaryColor" = $6,
+        tagline = $7, website = $8, phone = $9, email = $10,
+        "updatedAt" = NOW() 
+       WHERE id = $11 RETURNING *`,
+      [schoolName, address, type, logo || null, primaryColor || '#f59e0b', secondaryColor || '#1e40af', tagline || null, website || null, phone || null, schoolEmail || null, user.schoolId]
     )
     return NextResponse.json(result.rows[0])
   } catch (error) {

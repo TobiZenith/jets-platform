@@ -63,8 +63,16 @@ export default function ParentDashboardPage() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow-sm px-6 py-4 flex items-center justify-between sticky top-0 z-50">
-        <img src="/images/logo.jpeg" alt="JETS" className="h-10 w-auto" />
+    <nav className="text-white px-6 py-4 flex items-center justify-between sticky top-0 z-50 shadow-sm"
+  style={{ backgroundColor: parent?.branding?.secondaryColor || "#1e40af" }}>
+  <div className="flex items-center gap-3">
+    {parent?.branding?.logo ? (
+      <img src={parent.branding.logo} alt={parent.branding.name} className="h-9 w-9 rounded-lg object-contain bg-white p-0.5" />
+    ) : (
+      <div className="h-9 w-9 rounded-lg bg-white bg-opacity-20 flex items-center justify-center">🏫</div>
+    )}
+    <p className="font-bold text-sm">{parent?.branding?.name || "Parent Portal"}</p>
+  </div>
         <div className="flex items-center gap-4">
           <span className="text-gray-600 text-sm hidden md:block">Welcome, <strong>{parent?.firstName}</strong></span>
           <button onClick={handleLogout}
