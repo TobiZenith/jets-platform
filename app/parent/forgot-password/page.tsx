@@ -32,13 +32,13 @@ export default function ParentForgotPasswordPage() {
           <a href="/" className="inline-block hover:opacity-80 transition mb-4">
             <img src="/images/logo.jpeg" alt="JETS" className="h-14 w-auto mx-auto" />
           </a>
-          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">??</div>
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">🔑</div>
           <h2 className="text-xl font-bold text-gray-800">Forgot Password</h2>
           <p className="text-gray-400 text-sm mt-1">Enter your email to receive a reset link</p>
         </div>
         {success ? (
           <div className="text-center">
-            <div className="text-5xl mb-4">??</div>
+            <div className="text-5xl mb-4">📧</div>
             <h3 className="text-lg font-bold text-gray-800 mb-2">Check your email!</h3>
             <p className="text-gray-500 text-sm mb-6">We sent a reset link to <strong>{email}</strong>. It expires in 1 hour.</p>
             <Link href="/parent/login" className="text-blue-600 font-semibold hover:underline text-sm">Back to Login</Link>
@@ -53,10 +53,11 @@ export default function ParentForgotPasswordPage() {
             </div>
             <button onClick={handleSubmit} disabled={loading}
               className="bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition mt-2 disabled:opacity-50">
-              {loading ? "Sending..." : "Send Reset Link ??"}
+              {loading ? "Sending..." : "Send Reset Link"}
             </button>
             <p className="text-center text-sm text-gray-400">
-              Remember your password? <Link href="/parent/login" className="text-blue-600 font-semibold hover:underline">Log in</Link>
+              Remember your password?{" "}
+              <Link href="/parent/login" className="text-blue-600 font-semibold hover:underline">Log in</Link>
             </p>
           </div>
         )}
