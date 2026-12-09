@@ -1,141 +1,83 @@
 "use client"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 
-export default function NewTeacherPage() {
+export default function AddTeacherPage() {
   const router = useRouter()
+  const firstNameRef = useRef<HTMLInputElement>(null)
+  const lastNameRef = useRef<HTMLInputElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
+  const subjectRef = useRef<HTMLInputElement>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const [form, setForm] = useState({
-    firstName: "", lastName: "", email: "", subject: ""
-  })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
+  const inputClass = "w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:border-yellow-400 transition bg-white"
 
   const handleSubmit = async () => {
     setError("")
-
-    if (!form.firstName || !form.lastName || !form.email || !form.subject) {
+    const firstName = firstNameRef.current?.value.trim() || ""
+    const lastName = lastNameRef.current?.value.trim() || ""
+    const email = emailRef.current?.value.trim() || ""
+    const subject = subjectRef.current?.value.trim() || ""
+    if (!firstName || !lastName || !email || !subject) {
       setError("Please fill in all fields")
       return
     }
-
     setLoading(true)
-
     try {
       const res = await fetch("/api/teachers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
+        body: JSON.stringify({ firstName, lastName, email, subject })
       })
-
       const data = await res.json()
-
-      if (!res.ok) {
-        setError(data.error || "Something went wrong")
-      } else {
-        router.push("/dashboard/teachers")
-      }
-    } catch (err) {
-      setError("Something went wrong. Please try again.")
-    } finally {
-      setLoading(false)
-    }
+      if (!res.ok) setError(data.error || "Something went wrong")
+      else router.push("/dashboard/teachers")
+    } catch { setError("Something went wrong. Please try again.") }
+    finally { setLoading(false) }
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <div className="p-4 md:p-8">
+      <Link href="/dashboard/teachers" className="text-sm text-gray-500 hover:text-blue-600 mb-6 inline-block">
+        Back to Teachers
+      </Link>
+      <div className="mb-6">
+        <h1 className="text-xl md:text-2xl font-bold text-gray-800">Add New Teacher</h1>
+        <p className="text-gray-400 text-sm mt-1">Fill in the details to add a new teacher</p>
+      </div>
 
-      {/* Navbar */}
-      <nav className="bg-white shadow-sm px-8 py-4 flex items-center justify-between sticky top-0 z-50">
-        <img src="/images/logo.jpeg" alt="JETS" className="h-25 w-auto" />
-        <Link href="/dashboard/teachers" className="text-sm text-gray-500 hover:text-blue-600 transition">
-          ← Back to Teachers
-        </Link>
-      </nav>
-
-      <div className="flex">
-
-        {/* Sidebar */}
-        <aside className="w-64 min-h-screen bg-white shadow-sm px-4 py-8 hidden md:block">
-          <p className="text-xs text-gray-400 uppercase font-bold mb-4 px-2">Main Menu</p>
-          <nav className="flex flex-col gap-1">
-            {[
-              { icon: "🏠", label: "Dashboard", href: "/dashboard" },
-              { icon: "🎓", label: "Students", href: "/dashboard/students" },
-              { icon: "👩‍🏫", label: "Teachers", href: "/dashboard/teachers", active: true },
-              { icon: "📚", label: "Classes", href: "/dashboard/classes" },
-              { icon: "📊", label: "Grades", href: "/dashboard/grades" },
-              { icon: "📅", label: "Attendance", href: "/dashboard/attendance" },
-              { icon: "📢", label: "Announcements", href: "/dashboard/announcements" },
-              { icon: "⚙️", label: "Settings", href: "/dashboard/settings" },
-            ].map((item, i) => (
-              <a key={i} href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                  ${item.active
-                    ? "bg-pink-50 text-pink-500"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-pink-500"
-                  }`}>
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </nav>
-        </aside>
-
-        {/* Main Content */}
-        <div className="flex-1 p-8">
-          <div className="max-w-lg">
-            <div className="mb-8">
-              <h1 className="text-2xl font-bold text-gray-800">Add New Teacher</h1>
-              <p className="text-gray-400 text-sm mt-1">Fill in the details to add a new teacher</p>
+      <div className="bg-white rounded-2xl shadow-sm p-6 max-w-lg">
+        {error && <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl px-4 py-3 text-sm mb-4">{error}</div>}
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">First Name *</label>
+              <input ref={firstNameRef} type="text" placeholder="John" className={inputClass} />
             </div>
-
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl px-4 py-3 text-sm mb-6">
-                {error}
-              </div>
-            )}
-
-            <div className="bg-white rounded-2xl shadow-sm p-6 flex flex-col gap-4">
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <label className="text-sm font-medium text-gray-700 mb-1 block">First Name *</label>
-                  <input name="firstName" onChange={handleChange} type="text" placeholder="Jane"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-pink-400 transition" />
-                </div>
-                <div className="flex-1">
-                  <label className="text-sm font-medium text-gray-700 mb-1 block">Last Name *</label>
-                  <input name="lastName" onChange={handleChange} type="text" placeholder="Smith"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-pink-400 transition" />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">Email Address *</label>
-                <input name="email" onChange={handleChange} type="email" placeholder="teacher@school.com"
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-pink-400 transition" />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">Subject *</label>
-                <input name="subject" onChange={handleChange} type="text" placeholder="e.g. Mathematics"
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-pink-400 transition" />
-              </div>
-
-              <button
-                onClick={handleSubmit}
-                disabled={loading}
-                className="bg-pink-500 text-white font-bold py-3 rounded-xl hover:bg-pink-600 transition mt-2 disabled:opacity-50">
-                {loading ? "Adding Teacher..." : "Add Teacher 👩‍🏫"}
-              </button>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Last Name *</label>
+              <input ref={lastNameRef} type="text" placeholder="Doe" className={inputClass} />
             </div>
           </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Email Address *</label>
+            <input ref={emailRef} type="email" placeholder="teacher@school.com" className={inputClass} />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Subject *</label>
+            <input ref={subjectRef} type="text" placeholder="e.g. English" className={inputClass} />
+          </div>
+          <button onClick={handleSubmit} disabled={loading}
+            className="bg-yellow-500 text-white font-bold py-3 rounded-xl hover:bg-yellow-600 transition mt-2 disabled:opacity-50">
+            {loading ? "Adding..." : "Add Teacher"}
+          </button>
         </div>
+        <p className="text-gray-400 text-xs mt-4">
+          After adding, go to Classes, open a class and use Assign Teacher to give the teacher a class and a login password.
+        </p>
       </div>
-    </main>
+    </div>
   )
 }
