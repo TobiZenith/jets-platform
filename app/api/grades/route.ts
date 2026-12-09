@@ -32,12 +32,12 @@ async function getSchoolId(req: Request): Promise<string | null> {
 }
 
 function calcGrade(total: number, boundaries: any[]) {
-  for (const b of boundaries) {
-    if (total >= b.min && total <= b.max) return { grade: b.grade, remark: b.remark }
-  }
-  return { grade: "F", remark: "Fail" }
+  const sorted = [...boundaries].sort((a, b) => b.min - a.min)
+  const match = sorted.find(b => total >= b.min)
+  if (match) return { grade: match.grade, remark: match.remark }
+  const lowest = sorted[sorted.length - 1]
+  return lowest ? { grade: lowest.grade, remark: lowest.remark } : { grade: "F", remark: "Fail" }
 }
-
 export async function GET(req: Request) {
   const client = getClient()
   try {
