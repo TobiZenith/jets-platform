@@ -2,7 +2,7 @@
 import { useState, useEffect, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
-import PasswordInput from "../components/PasswordInput"
+import PasswordInput from "../../components/PasswordInput"
 
 function ResetPasswordForm() {
   const router = useRouter()

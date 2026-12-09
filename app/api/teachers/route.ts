@@ -1,56 +1,97 @@
 import { NextResponse } from "next/server"
-import { prisma } from "../../lib/prisma"
-import { getServerSession } from "next-auth"
-import { authOptions } from "../auth/[...nextauth]/route"
-
-export async function GET() {
-  try {
-    const session = await getServerSession(authOptions)
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-
-    const user = await prisma.user.findUnique({
-      where: { email: session.user?.email! }
-    })
-
-    const teachers = await prisma.teacher.findMany({
-      where: { schoolId: user?.schoolId! },
-      orderBy: [{ firstName: "asc" }, { lastName: "asc" }]
-    })
-
-    return NextResponse.json(teachers)
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to fetch teachers" }, { status: 500 })
-  }
-}
+import { Client } from "pg"
+import bcrypt from "bcryptjs"
+import jwt from "jsonwebtoken"
 
 export async function POST(req: Request) {
+  const client = new Client({
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false }
+  })
+
   try {
-    const session = await getServerSession(authOptions)
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-
-    const user = await prisma.user.findUnique({
-      where: { email: session.user?.email! }
-    })
-
     const body = await req.json()
-    const { firstName, lastName, email, subject } = body
+    const { email, password } = body
 
-    if (!firstName || !lastName || !email || !subject) {
-      return NextResponse.json({ error: "Please fill in all required fields" }, { status: 400 })
+    if (!email || !password) {
+      return NextResponse.json({ error: "Please fill in all fields" }, { status: 400 })
     }
 
-    const existing = await prisma.teacher.findUnique({ where: { email } })
-    if (existing) {
-      return NextResponse.json({ error: "A teacher with this email already exists" }, { status: 400 })
+    await client.connect()
+
+    const result = await client.query(
+      `SELECT t.*, s.name as "schoolName"
+       FROM "Teacher" t
+       LEFT JOIN "School" s ON t."schoolId" = s.id
+       WHERE t.email = $1`,
+      [email]
+    )
+
+    if (result.rows.length === 0) {
+      return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
     }
 
-    const teacher = await prisma.teacher.create({
-      data: { firstName, lastName, email, subject, schoolId: user?.schoolId! }
+    const teacher = result.rows[0]
+
+    if (!teacher.password) {
+      return NextResponse.json({ error: "No password set. Ask your school admin to assign you a class and password." }, { status: 401 })
+    }
+
+    const isValid = await bcrypt.compare(password, teacher.password)
+    if (!isValid) {
+      return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
+    }
+
+    const classResult = await client.query(
+      `SELECT c.*,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'id', s.id,
+              'firstName', s."firstName",
+              'lastName', s."lastName",
+              'studentId', s."studentId",
+              'photo', s.photo
+            ) ORDER BY s."firstName", s."lastName"
+          ) FILTER (WHERE s.id IS NOT NULL),
+          '[]'
+        ) as students
+       FROM "Class" c
+       LEFT JOIN "Student" s ON s."classId" = c.id
+       WHERE c."teacherId" = $1
+       GROUP BY c.id`,
+      [teacher.id]
+    )
+
+    const brandingResult = await client.query(
+      `SELECT logo, "primaryColor", "secondaryColor", tagline FROM "School" WHERE id = $1`,
+      [teacher.schoolId]
+    )
+
+    const token = jwt.sign(
+      { teacherId: teacher.id, schoolId: teacher.schoolId },
+      process.env.NEXTAUTH_SECRET || "jets-super-secret-key-2026",
+      { expiresIn: "7d" }
+    )
+
+    return NextResponse.json({
+      token,
+      teacher: {
+        id: teacher.id,
+        firstName: teacher.firstName,
+        lastName: teacher.lastName,
+        email: teacher.email,
+        subject: teacher.subject,
+        schoolId: teacher.schoolId,
+        schoolName: teacher.schoolName,
+        classes: classResult.rows,
+        branding: brandingResult.rows[0] || {}
+      }
     })
-
-    return NextResponse.json(teacher, { status: 201 })
   } catch (error) {
-    if (error instanceof Error) console.error("Error:", error.message)
+    if (error instanceof Error) console.error("Teacher login error:", error.message)
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 })
+  } finally {
+    await client.end()
   }
 }
